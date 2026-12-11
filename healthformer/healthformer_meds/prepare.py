@@ -596,6 +596,25 @@ def _fit_tokenizer(
         )
 
 
+def _publish(temporary: Path, output: Path, overwrite: bool) -> None:
+    """Move a finished temporary file into place, replacing output only on request."""
+    if overwrite:
+        os.replace(temporary, output)
+        return
+    try:
+        # A hard link fails atomically if another producer published output first.
+        os.link(temporary, output)
+    except FileExistsError:
+        raise PreparationError(f"output already exists: {output}") from None
+    except OSError:
+        # Filesystems without hard links keep the earlier check-then-replace.
+        if output.exists():
+            raise PreparationError(f"output already exists: {output}") from None
+        os.replace(temporary, output)
+        return
+    temporary.unlink()
+
+
 def _save_tokenizer(tokenizer: _Tokenizer, output: Path, overwrite: bool) -> None:
     if output.exists() and not overwrite:
         raise PreparationError(f"output already exists: {output}")
@@ -605,7 +624,7 @@ def _save_tokenizer(tokenizer: _Tokenizer, output: Path, overwrite: bool) -> Non
         with temporary.open("x", encoding="utf-8") as handle:
             json.dump(tokenizer.to_dict(), handle, indent=2, sort_keys=True)
             handle.write("\n")
-        os.replace(temporary, output)
+        _publish(temporary, output, overwrite)
     finally:
         if temporary.exists():
             temporary.unlink()
@@ -1404,7 +1423,7 @@ def _save(
     try:
         with temporary.open("wb") as handle:
             torch.save(dict(artifact), handle)
-        os.replace(temporary, output)
+        _publish(temporary, output, overwrite)
     finally:
         if temporary.exists():
             temporary.unlink()
