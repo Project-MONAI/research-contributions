@@ -860,7 +860,8 @@ class MultiModalTransformer(nn.Module):
 
         print(f"vocab size is {vocab_size}")
         old_vocab_size = vocab_size
-        vocab_size = find_next_nice_number(vocab_size, 128)
+        # Leave room for the sink (old_vocab_size) and padding (old_vocab_size + 1) IDs.
+        vocab_size = find_next_nice_number(old_vocab_size + 1, 128)
         print(f"vocab size is {vocab_size}")
 
         self.vocab_size = vocab_size
