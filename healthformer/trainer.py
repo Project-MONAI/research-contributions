@@ -594,7 +594,7 @@ class Trainer(
             )
         else:
             training_token_count = int((
-                self.train_dataset.dataset.modalities != self.mask_modality_val
+                self.train_dataset.dataset.modalities != self.number_of_modalities
             ).sum().item())
         original_print(f"rank {self.fabric.global_rank}: Number of tokens we will train on: "
                        f"{training_token_count}")
