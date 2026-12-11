@@ -1146,8 +1146,9 @@ class MultiModalTransformer(nn.Module):
         )
 
         if mask is not None:
-            pad_value = False if mask.dtype == torch.bool else 0.0
-            allow_value = True if mask.dtype == torch.bool else 1.0
+            # Boolean masks mark allowed keys; float masks are additive biases.
+            pad_value = False if mask.dtype == torch.bool else float('-inf')
+            allow_value = True if mask.dtype == torch.bool else 0.0
             mask = F.pad(mask, (1, 0, 1, 0), mode='constant', value=pad_value)
             mask[..., 0, 0] = allow_value
 
