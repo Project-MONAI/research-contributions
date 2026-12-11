@@ -296,13 +296,15 @@ def finish_eval(raw, specs, baseline_params, seconds, phase):
         baseline_mae = safe_ratio(metric["baseline_abs_error"], count)
         model_mse = safe_ratio(metric["model_squared_error"], count)
         baseline_mse = safe_ratio(metric["baseline_squared_error"], count)
-        covariance = (
-            metric["sum_pred_true"] - metric["sum_pred"] * metric["sum_true"] / count
-        )
-        pred_var = metric["sum_pred_sq"] - metric["sum_pred"] ** 2 / count
-        true_var = metric["sum_true_sq"] - metric["sum_true"] ** 2 / count
-        denominator = math.sqrt(max(pred_var, 0.0) * max(true_var, 0.0))
-        correlation = covariance / denominator if denominator > 0 else None
+        correlation = None
+        if count:
+            covariance = (
+                metric["sum_pred_true"] - metric["sum_pred"] * metric["sum_true"] / count
+            )
+            pred_var = metric["sum_pred_sq"] - metric["sum_pred"] ** 2 / count
+            true_var = metric["sum_true_sq"] - metric["sum_true"] ** 2 / count
+            denominator = math.sqrt(max(pred_var, 0.0) * max(true_var, 0.0))
+            correlation = covariance / denominator if denominator > 0 else None
         item = {
             "targets": count,
             "train_median_baseline": baseline_params[name]["median"],
@@ -310,7 +312,7 @@ def finish_eval(raw, specs, baseline_params, seconds, phase):
             "model": {
                 "mae": model_mae,
                 "mse": model_mse,
-                "z_mae": model_mae / std,
+                "z_mae": None if model_mae is None else model_mae / std,
                 "pearson": correlation,
                 "conditional_cross_entropy": safe_ratio(
                     metric["conditional_ce_sum"], count
@@ -319,23 +321,29 @@ def finish_eval(raw, specs, baseline_params, seconds, phase):
             "baseline": {
                 "median_mae": baseline_mae,
                 "median_mse": baseline_mse,
-                "median_z_mae": baseline_mae / std,
+                "median_z_mae": None if baseline_mae is None else baseline_mae / std,
                 "conditional_cross_entropy": safe_ratio(
                     metric["baseline_ce_sum"], count
                 ),
             },
         }
         result["numeric"]["modalities"][name] = item
-        model_z_maes.append(item["model"]["z_mae"])
-        baseline_z_maes.append(item["baseline"]["median_z_mae"])
+        # Labs without evaluation targets are reported but left out of macro averages.
+        if count:
+            model_z_maes.append(item["model"]["z_mae"])
+            baseline_z_maes.append(item["baseline"]["median_z_mae"])
 
     result["numeric"].update(
         {
             "targets": int(
                 sum(raw["per_modality"][name]["count"] for name in numeric_names)
             ),
-            "model_macro_z_mae": float(np.mean(model_z_maes)),
-            "baseline_median_macro_z_mae": float(np.mean(baseline_z_maes)),
+            "model_macro_z_mae": (
+                float(np.mean(model_z_maes)) if model_z_maes else None
+            ),
+            "baseline_median_macro_z_mae": (
+                float(np.mean(baseline_z_maes)) if baseline_z_maes else None
+            ),
         }
     )
     if "medication_attributes" in raw:
