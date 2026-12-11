@@ -191,8 +191,6 @@ class Rule:
         result = result * self.scale + self.offset
         if not math.isfinite(result):
             raise AdapterError("converted numeric_value must be finite")
-        if abs(result) > _FLOAT32_MAX:
-            raise AdapterError("converted numeric_value exceeds the float32 range")
         if self.valid_min is not None and result < self.valid_min:
             raise MissingNumericValue(
                 f"converted numeric_value is below valid_min {self.valid_min}"
@@ -201,6 +199,8 @@ class Rule:
             raise MissingNumericValue(
                 f"converted numeric_value is above valid_max {self.valid_max}"
             )
+        if abs(result) > _FLOAT32_MAX:
+            raise AdapterError("converted numeric_value exceeds the float32 range")
         return result
 
 
