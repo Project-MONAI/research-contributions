@@ -51,7 +51,10 @@ def _string(value: object, field: str) -> str:
 def _number(value: object, field: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise AdapterError(f"{field} must be a finite number")
-    result = float(value)
+    try:
+        result = float(value)
+    except OverflowError:
+        raise AdapterError(f"{field} must be a finite number") from None
     if not math.isfinite(result):
         raise AdapterError(f"{field} must be a finite number")
     return result
