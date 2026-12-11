@@ -1,0 +1,6 @@
+# Direct dependencies for scripts/meds_workflow.py labels (Python 3.12).
+# Install in the separate ACES environment described in docs/clinical-probes.md.
+es-aces==0.7.3
+# Hydra used by ACES requires OmegaConf <2.4; training uses a separate environment.
+omegaconf==2.3.0
+pyarrow==25.0.1

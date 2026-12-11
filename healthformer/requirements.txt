@@ -1,0 +1,13 @@
+# Direct HealthFormer runtime and clinical-probe dependencies for Python 3.12.
+# Versions come from the tested environment; this is not a complete lockfile.
+# Install a CUDA-enabled build matching the torch version below for your platform.
+# Installers resolve transitive dependencies, including CUDA runtime packages.
+lightning==2.6.6
+numpy==2.5.3
+omegaconf==2.4.0
+pandas==3.0.6
+psutil==7.2.2
+pyarrow==25.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+torch==2.14.1

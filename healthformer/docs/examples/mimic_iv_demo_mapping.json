@@ -1,0 +1,125 @@
+{
+  "schema": "healthformer_meds.adapter.v1",
+  "name": "mimic_iv_demo_2_2",
+  "rules": [
+    {
+      "code": "MEDS_BIRTH",
+      "modality": "birth_event",
+      "kind": "categorical"
+    },
+    {
+      "code": "GENDER//F",
+      "modality": "gender_at_birth",
+      "kind": "categorical",
+      "category": "0",
+      "static": true
+    },
+    {
+      "code": "GENDER//M",
+      "modality": "gender_at_birth",
+      "kind": "categorical",
+      "category": "1",
+      "static": true
+    },
+    {
+      "prefix": "HOSPITAL_ADMISSION//",
+      "modality": "hospital_admission",
+      "kind": "categorical",
+      "category": "admission"
+    },
+    {
+      "prefix": "DIAGNOSIS//",
+      "modality": "medical_condition_code",
+      "kind": "categorical"
+    },
+    {
+      "prefix": "PROCEDURE//",
+      "modality": "procedure",
+      "kind": "categorical"
+    },
+    {
+      "prefix": "MEDICATION//START//",
+      "modality": "medication",
+      "kind": "categorical"
+    },
+    {
+      "code": "LAB//220045//bpm",
+      "modality": "heart_rate",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 299
+    },
+    {
+      "code": "LAB//220210//insp/min",
+      "modality": "respiratory_rate",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 69
+    },
+    {
+      "code": "LAB//220277//%",
+      "modality": "oxygen_saturation",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 100
+    },
+    {
+      "code": "LAB//220179//mmHg",
+      "modality": "blood_pressure_systolic",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 399
+    },
+    {
+      "code": "LAB//220180//mmHg",
+      "modality": "blood_pressure_diastolic",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 299
+    },
+    {
+      "code": "LAB//220052//mmHg",
+      "modality": "blood_pressure_mean",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 299
+    },
+    {
+      "code": "LAB//220181//mmHg",
+      "modality": "blood_pressure_mean",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 299
+    },
+    {
+      "code": "LAB//225312//mmHg",
+      "modality": "blood_pressure_mean",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 299
+    },
+    {
+      "code": "LAB//223761//°F",
+      "modality": "body_temperature_celsius",
+      "kind": "numeric",
+      "scale": 0.5555555555555556,
+      "offset": -17.77777777777778,
+      "valid_min": 21.2,
+      "valid_max": 48.8
+    },
+    {
+      "code": "LAB//RESULT//50931//mg/dL",
+      "modality": "glucose",
+      "kind": "numeric",
+      "valid_min": 1,
+      "valid_max": 2200
+    },
+    {
+      "code": "LAB//RESULT//50912//mg/dL",
+      "modality": "creatinine",
+      "kind": "numeric",
+      "valid_min": 0.01,
+      "valid_max": 66
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "healthformer_meds.adapter.v1",
+  "name": "example",
+  "rules": [
+    {
+      "code": "MEDS_BIRTH",
+      "modality": "birth_event",
+      "kind": "categorical"
+    },
+    {
+      "code": "GENDER//F",
+      "modality": "gender_at_birth",
+      "kind": "categorical",
+      "category": "0",
+      "static": true
+    },
+    {
+      "code": "GENDER//M",
+      "modality": "gender_at_birth",
+      "kind": "categorical",
+      "category": "1",
+      "static": true
+    },
+    {
+      "code": "LAB//GLUCOSE//mg/dL",
+      "modality": "glucose",
+      "kind": "numeric"
+    },
+    {
+      "prefix": "DIAGNOSIS//",
+      "modality": "diagnosis",
+      "kind": "categorical"
+    },
+    {
+      "prefix": "ENCOUNTER//",
+      "modality": "encounter",
+      "kind": "categorical"
+    }
+  ]
+}
