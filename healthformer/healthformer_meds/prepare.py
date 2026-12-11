@@ -1272,11 +1272,13 @@ def _build_artifact(
     }
 
     rows = _iter_event_rows(parquet, root, source_splits, selected_labels)
+    filled: set[Any] = set()
     for subject_id, _, events, _, _, _ in _iter_mapped_subjects(
         adapter, rows, strict_numeric_values, allow_large_time_gaps
     ):
         if subject_id not in destination:
             continue
+        filled.add(subject_id)
         encoded: list[tuple[int, float, int, tuple[int, ...], int]] = []
         for event in sorted(events, key=_event_sort_key):
             modality = by_name.get(event.modality)
@@ -1315,6 +1317,8 @@ def _build_artifact(
         event_time_us[start:stop] = torch.tensor(
             [event[4] for event in encoded], dtype=torch.int64
         )
+    if len(filled) != len(destination):
+        raise PreparationError("MEDS data changed while preparing the artifact")
 
     modality_count = len(fitted)
     modality_name_to_number = {modality.name: modality.number for modality in fitted}
