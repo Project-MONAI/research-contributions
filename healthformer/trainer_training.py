@@ -824,7 +824,12 @@ class TrainerTrainingMixin:
 
         # -------------------- Evaluation / aux flows (unchanged) --------------------
         if self.config.evaluate:
-            if (time.time() - self.start_time < 3 * 60 * 60):
+            # Ranks start at slightly different times; use rank 0's decision
+            # so every rank takes the same branch into the collectives below.
+            run_longitudinal = self.fabric.broadcast(
+                time.time() - self.start_time < 3 * 60 * 60, src=0
+            )
+            if run_longitudinal:
                 original_print(f"{self.fabric.global_rank} - pre barrier")
                 self.fabric.barrier()
                 original_print(f"{self.fabric.global_rank} - post barrier")
@@ -869,7 +874,10 @@ class TrainerTrainingMixin:
             torch.distributed.all_reduce(_sync)
             _sync.item()
             original_print(f"rank:{self.fabric.global_rank} passed blocking sync before evaluate()", flush=True)
-            if (time.time() - self.start_time < 2.5 * 60 * 60):
+            run_evaluation = self.fabric.broadcast(
+                time.time() - self.start_time < 2.5 * 60 * 60, src=0
+            )
+            if run_evaluation:
                 if (self.epoch) % 1 == 0:
                     print("DOING EVALUATION\n" * 5)
                     time_now = time.time()
