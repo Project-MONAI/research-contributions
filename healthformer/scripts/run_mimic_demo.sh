@@ -81,8 +81,9 @@ run_dir=$(mktemp -d "$repo/data/mimic-demo.XXXXXX")
 printf 'Writing demo outputs to %s\n' "$run_dir"
 if [[ -n "$demo" ]]; then
     meds="$run_dir/meds"
-    "$converter" spec=MIMIC-IV dataset_key=demo do_download=false \
-        "input_dir=\"$demo\"" "output_dir=\"$meds\""
+    # The converter launches its stage commands by name from its own bin directory.
+    PATH="$(dirname -- "$converter"):$PATH" "$converter" spec=MIMIC-IV dataset_key=demo \
+        do_download=false "input_dir=\"$demo\"" "output_dir=\"$meds\""
 fi
 
 adapter=docs/examples/mimic_iv_demo_mapping.json
