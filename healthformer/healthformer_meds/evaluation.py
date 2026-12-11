@@ -154,6 +154,8 @@ class LabeledAsOfDataset(Dataset):
             raise ValueError("event_time_us must be an aligned int64 tensor")
 
         validated_rows: set[int] = set()
+        # First birth-event position per subject, found once across its whole history.
+        first_birth_by_row: dict[int, int] = {}
         for label in labels:
             row_index = subject_row.get(label.subject_id)
             if row_index is None:
@@ -198,12 +200,18 @@ class LabeledAsOfDataset(Dataset):
             )
             birth_index = -1
             if birth_modality is not None:
-                birth_events = torch.nonzero(
-                    modalities[start : start + stop] == int(birth_modality),
-                    as_tuple=False,
-                ).flatten()
-                if len(birth_events):
-                    birth_index = int(birth_events[0])
+                if row_index not in first_birth_by_row:
+                    birth_events = torch.nonzero(
+                        modalities[start : start + length] == int(birth_modality),
+                        as_tuple=False,
+                    ).flatten()
+                    first_birth_by_row[row_index] = (
+                        int(birth_events[0]) if len(birth_events) else -1
+                    )
+                first_birth = first_birth_by_row[row_index]
+                # Treat a birth event at or after the cutoff as absent.
+                if 0 <= first_birth < stop:
+                    birth_index = first_birth
             reserved_birth_index = -1
             if truncated and static_count <= birth_index < recent_start:
                 if static_count + 2 > self.max_events:
