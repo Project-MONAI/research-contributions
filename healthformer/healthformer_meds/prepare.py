@@ -385,9 +385,11 @@ def _type7_quantile(values: Any, probability: float) -> float:
     if lower == len(values) - 1:
         result = float(values[-1])
     else:
-        result = (
-            float(values[lower]) * (1 - fraction) + float(values[lower + 1]) * fraction
-        )
+        low = float(values[lower])
+        high = float(values[lower + 1])
+        result = low * (1 - fraction) + high * fraction
+        # Rounding can land just outside [low, high], e.g. when low == high.
+        result = min(max(result, low), high)
     return 0.0 if result == 0.0 else result
 
 
