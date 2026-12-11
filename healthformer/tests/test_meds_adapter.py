@@ -93,17 +93,18 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(mapper.resolve("LAB//GLUCOSE").modality, "glucose")
 
     def test_longest_prefix_wins_regardless_of_rule_order(self):
-        mapper = Adapter.from_dict(
-            adapter(
-                rule("prefix", "DIAGNOSIS//", modality="diagnosis"),
-                rule("prefix", "DIAGNOSIS//ICD//", modality="diagnosis_icd"),
-            )
+        rules = (
+            rule("prefix", "DIAGNOSIS//", modality="diagnosis"),
+            rule("prefix", "DIAGNOSIS//ICD//", modality="diagnosis_icd"),
         )
+        for ordered in (rules, rules[::-1]):
+            with self.subTest(first=ordered[0]["prefix"]):
+                mapper = Adapter.from_dict(adapter(*ordered))
 
-        self.assertEqual(
-            mapper.resolve("DIAGNOSIS//ICD//10//A00").modality,
-            "diagnosis_icd",
-        )
+                self.assertEqual(
+                    mapper.resolve("DIAGNOSIS//ICD//10//A00").modality,
+                    "diagnosis_icd",
+                )
 
     def test_numeric_rule_applies_affine_conversion(self):
         mapper = Adapter.from_dict(
