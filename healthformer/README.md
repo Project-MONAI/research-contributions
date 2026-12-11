@@ -97,7 +97,9 @@ has been published for this release.
 
 Use Python 3.12. The [direct requirements](requirements.txt) cover the runtime
 and clinical probes. For the isolated conversion/task environments, follow the
-[MEDS quick start](docs/meds-quickstart.md). Install a CUDA-enabled PyTorch build
+[MEDS quick start](docs/meds-quickstart.md); it uses
+[uv](https://docs.astral.sh/uv/getting-started/installation/), so install uv
+first. Install a CUDA-enabled PyTorch build
 matching the pinned version for your platform, then install the requirements:
 
 ```bash

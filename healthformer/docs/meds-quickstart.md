@@ -67,10 +67,23 @@ git -C "$HF_CONVERTER" rev-parse HEAD
 )
 ```
 
-Convert only the local tables; `do_download=false` is required:
+Convert only the local tables; `do_download=false` is required. That setting
+also skips the ten [mimic-code](https://github.com/MIT-LCP/mimic-code) concept-map
+CSVs the converter joins against, and the Demo download does not include them.
+Fetch them once into the Demo directory with the converter's downloader. It
+checks the Demo files already there against PhysioNet's checksums and leaves
+them in place, then downloads only the missing, SHA-256-pinned concept maps:
 
 ```bash
-"$HF_CONVERTER/.venv/bin/meds-extract-run" \
+"$HF_CONVERTER/.venv/bin/meds-extract-download" \
+  spec=MIMIC-IV key=demo output_dir="$HF_DEMO_INPUT"
+```
+
+Then convert. The converter starts its pipeline stages by command name, so put
+its environment on `PATH` for this command:
+
+```bash
+PATH="$HF_CONVERTER/.venv/bin:$PATH" "$HF_CONVERTER/.venv/bin/meds-extract-run" \
   spec=MIMIC-IV dataset_key=demo do_download=false \
   "input_dir=\"$HF_DEMO_INPUT\"" "output_dir=\"$HF_DEMO/meds\""
 ```
@@ -185,11 +198,15 @@ git -C "$HF_CONVERTER" apply \
 HF_FULL="$HF_REPO/data/mimic-iv-full-3.1"
 (
   cd "$HF_CONVERTER"
-  "$HF_CONVERTER/.venv/bin/meds-extract-run" spec=MIMIC-IV do_download=false \
+  PATH="$HF_CONVERTER/.venv/bin:$PATH" "$HF_CONVERTER/.venv/bin/meds-extract-run" \
+    spec=MIMIC-IV do_download=false \
     input_dir=/absolute/path/to/authorized/mimiciv/3.1 \
     output_dir="$HF_FULL/meds"
 )
 ```
+
+As with the Demo, the input directory also needs the mimic-code concept maps;
+see [section 2](#2-convert-your-local-demo-data).
 
 Repeat steps 3–5 with `HF_DEMO="$HF_FULL"`, fresh tokenizer/artifact/output paths,
 and a distinct `dataset_version` in your training config. Keep the mapping
