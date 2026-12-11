@@ -24,6 +24,18 @@ def _text(value):
     return None if result in {"", "UNK"} else result
 
 
+def _strip_trailing_zeros(numeric: Decimal) -> Decimal:
+    """Like Decimal.normalize(), but exact: it never rounds to the context precision."""
+    sign, digits, exponent = numeric.as_tuple()
+    digits = list(digits)
+    if not any(digits):
+        return Decimal((sign, (0,), 0))
+    while digits[-1] == 0:
+        digits.pop()
+        exponent += 1
+    return Decimal((sign, tuple(digits), exponent))
+
+
 def medication_order(row: Mapping):
     """Extract recorded attributes, retaining missingness and product identity.
 
@@ -46,7 +58,7 @@ def medication_order(row: Mapping):
         else:
             if not numeric.is_finite():
                 raise ValueError("medication dose must be finite")
-            dose = format(numeric.normalize(), "f")
+            dose = format(_strip_trailing_zeros(numeric), "f")
     return dict(zip(ORDER_FIELDS, (
         _text(parts[0]), _text(parts[1]), dose,
         _text(row.get("dose_unit_rx")), _text(row.get("route")),
