@@ -887,21 +887,12 @@ class TrainerTrainingMixin:
 
                 if self.epoch < 5 or self.epoch % 2 == 0:
                     original_print(f"rank:{self.fabric.global_rank} entering predict_modality_2nd_visit_from_1st", flush=True)
+                    requested = list(self.config.get('second_visit_prediction_modalities') or [])
+                    missing = [name for name in requested if name not in self.modality_name_to_number]
+                    if missing:
+                        print(f"Skipping second-visit prediction for modalities not in this artifact: {missing}")
                     for waist_modality_name in [
-                        # "waist_BodyMeasuresLoader",
-                        "bmi_BodyMeasuresLoader",
-                        "sitting_blood_pressure_systolic_BodyMeasuresLoader",
-                        # "sitting_blood_pressure_diastolic_BodyMeasuresLoader",
-                        "total_scan_vat_mass_DEXALoader",
-                        # "total_scan_vat_volume_DEXALoader",
-                        # "body_comp_total_fat_free_mass_DEXALoader",
-                        # "body_comp_legs_fat_mass_DEXALoader",
-                        "bt__glucose_BloodTestsLoader",
-                        # "bt__triglycerides_BloodTestsLoader",
-                        # "bt__ldl_cholesterol_BloodTestsLoader",
-                        # "bt__hdl_cholesterol_BloodTestsLoader",
-                        "ahi_ItamarSleepLoader",
-                        # "r_ms_aVL_ECGTextLoader",
+                        name for name in requested if name in self.modality_name_to_number
                     ]:
                         waist_results = self.predict_modality_2nd_visit_from_1st(
                             target_modality_name=waist_modality_name, mode="Test"

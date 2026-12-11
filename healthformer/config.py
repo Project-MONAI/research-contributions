@@ -46,6 +46,21 @@ config = dict(
     visit_modality=None,
     # Optional modality name marking visits; HPP artifacts retain the historical DEXA fallback.
 
+    second_visit_prediction_modalities=[
+        "bmi_BodyMeasuresLoader",
+        "sitting_blood_pressure_systolic_BodyMeasuresLoader",
+        "total_scan_vat_mass_DEXALoader",
+        "bt__glucose_BloodTestsLoader",
+        "ahi_ItamarSleepLoader",
+    ],
+    # Modalities predicted at the second visit from the first after each evaluation
+    # (evaluate=True). Defaults are HPP names; names absent from the artifact are skipped.
+    # Other HPP options: waist_BodyMeasuresLoader,
+    # sitting_blood_pressure_diastolic_BodyMeasuresLoader, total_scan_vat_volume_DEXALoader,
+    # body_comp_total_fat_free_mass_DEXALoader, body_comp_legs_fat_mass_DEXALoader,
+    # bt__triglycerides_BloodTestsLoader, bt__ldl_cholesterol_BloodTestsLoader,
+    # bt__hdl_cholesterol_BloodTestsLoader, r_ms_aVL_ECGTextLoader.
+
     compile=False,
     # Whether to compile the model or not.
 
