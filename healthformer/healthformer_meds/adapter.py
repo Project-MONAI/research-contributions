@@ -117,7 +117,8 @@ class Rule:
 
         category_encoding = rule.get("category_encoding")
         if category_encoding is not None and (
-            category_encoding not in {"medication_order_v1", "medication_drug_name_v1"} or kind != "categorical"
+            not isinstance(category_encoding, str)
+            or category_encoding not in {"medication_order_v1", "medication_drug_name_v1"} or kind != "categorical"
             or category is not None or static
             or prefix != "MEDICATION//START//"
         ):
