@@ -9,6 +9,7 @@ import importlib
 import json
 import math
 import os
+import stat
 import tempfile
 import uuid
 from array import array
@@ -596,8 +597,26 @@ def _fit_tokenizer(
         )
 
 
+def _open_private(temporary: Path, mode: str, **kwargs: Any) -> Any:
+    """Create a new temporary file readable only by its owner while it is written."""
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    return os.fdopen(descriptor, mode, **kwargs)
+
+
+def _default_file_mode() -> int:
+    mask = os.umask(0)
+    os.umask(mask)
+    return 0o666 & ~mask
+
+
 def _publish(temporary: Path, output: Path, overwrite: bool) -> None:
     """Move a finished temporary file into place, replacing output only on request."""
+    # New outputs get the usual umask-derived mode; an overwrite keeps the
+    # replaced file's mode, so an owner-only artifact stays owner-only.
+    if overwrite and output.exists():
+        os.chmod(temporary, stat.S_IMODE(output.stat().st_mode))
+    else:
+        os.chmod(temporary, _default_file_mode())
     if overwrite:
         os.replace(temporary, output)
         return
@@ -621,7 +640,7 @@ def _save_tokenizer(tokenizer: _Tokenizer, output: Path, overwrite: bool) -> Non
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(f".{output.name}.{uuid.uuid4().hex}.tmp")
     try:
-        with temporary.open("x", encoding="utf-8") as handle:
+        with _open_private(temporary, "w", encoding="utf-8") as handle:
             json.dump(tokenizer.to_dict(), handle, indent=2, sort_keys=True)
             handle.write("\n")
         _publish(temporary, output, overwrite)
@@ -1421,7 +1440,7 @@ def _save(
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(f".{output.name}.{uuid.uuid4().hex}.tmp")
     try:
-        with temporary.open("wb") as handle:
+        with _open_private(temporary, "wb") as handle:
             torch.save(dict(artifact), handle)
         _publish(temporary, output, overwrite)
     finally:
