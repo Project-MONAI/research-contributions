@@ -76,7 +76,7 @@ def collect_counts(meds, representation="order"):
     assignments=pq.read_table(meds/'metadata/subject_splits.parquet').to_pydict()
     split_subjects={split:pa.array([sid for sid,label in zip(assignments['subject_id'],assignments['split'],strict=True) if label==split],type=pa.int64()) for split in counts}
     for split in counts:
-        for i,path in enumerate(sorted((meds/'data'/split).glob('*.parquet'))):
+        for i,path in enumerate(sorted((meds/'data'/split).rglob('*.parquet'))):
             table=pq.read_table(path,columns=['subject_id',*columns])
             table=table.filter(pc.starts_with(table['code'],'MEDICATION//START//'))
             if not pc.all(pc.is_in(table['subject_id'],value_set=split_subjects[split])).as_py():
