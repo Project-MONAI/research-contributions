@@ -28,7 +28,7 @@ class BooleanLabel:
 def _datetime_us(value: dt.datetime, year_origin: int) -> int:
     if value.tzinfo is not None and value.utcoffset() is not None:
         raise ValueError("prediction_time must not contain a timezone offset")
-    origin = dt.datetime(year_origin, 1, 1)  # noqa: DTZ001 - MEDS uses naive time
+    origin = dt.datetime(year_origin, 1, 1)  # - MEDS uses naive time
     delta = value - origin
     if delta.days < 0:
         raise ValueError("prediction_time predates calendar_year_origin")

@@ -1279,4 +1279,3 @@ class TrainerTrainingMixin:
         if getattr(self, "data_stats_only", False):
             return 0
         return self.train_model()
-

@@ -506,4 +506,3 @@ class TrainerEvaluationMixin:
 
         original_print(f"rank:0 evaluate() metric logging done, returning", flush=True)
         self.model.train()
-

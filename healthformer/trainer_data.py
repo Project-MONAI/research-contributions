@@ -1080,4 +1080,3 @@ class TrainerDataMixin:
         print(f"Vocab size: {vocab_size}")
 
         return padded_modality_indicators_tensor, padded_time_expanded_tensor, padded_tokens_tensor, vocab_size
-

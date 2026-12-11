@@ -67,7 +67,7 @@ class PrepareTests(unittest.TestCase):
 
     @staticmethod
     def rows():
-        same_time = datetime(  # noqa: DTZ001 - MEDS uses naive time
+        same_time = datetime(  # - MEDS uses naive time
             2024, 2, 29, 23, 59, 58, 123456
         )
         return [
@@ -183,7 +183,7 @@ class PrepareTests(unittest.TestCase):
         )
         self.assertEqual(artifact["event_time_us"][[0, 5, 10]].tolist(), [-1, -1, -1])
         exact_time = self.rows()[0]["time"]
-        origin = datetime(1880, 1, 1)  # noqa: DTZ001 - MEDS uses naive time
+        origin = datetime(1880, 1, 1)  # - MEDS uses naive time
         elapsed = exact_time - origin
         expected_time_us = (
             elapsed.days * 24 * 60 * 60 + elapsed.seconds
@@ -547,19 +547,19 @@ class PrepareTests(unittest.TestCase):
             [
                 event(
                     2001,
-                    datetime(2024, 1, 1),  # noqa: DTZ001 - MEDS uses naive time
+                    datetime(2024, 1, 1),  # - MEDS uses naive time
                     "LAB//GLUCOSE//mg/dL",
                     100,
                 ),
                 event(
                     2001,
-                    datetime(2024, 1, 2),  # noqa: DTZ001 - MEDS uses naive time
+                    datetime(2024, 1, 2),  # - MEDS uses naive time
                     "LAB//GLUCOSE//alternate",
                     20,
                 ),
                 event(
                     2002,
-                    datetime(2024, 1, 3),  # noqa: DTZ001 - MEDS uses naive time
+                    datetime(2024, 1, 3),  # - MEDS uses naive time
                     "LAB//GLUCOSE//alternate",
                     30,
                 ),

@@ -2525,4 +2525,3 @@ class TrainerLongitudinalMixin:
 
         print(f"--- Finished Predicting {target_modality_name} at 2nd Visit ({mode}) ---")
         return final_metrics  # final_metrics will be empty for non-rank-0 processes in DDP
-

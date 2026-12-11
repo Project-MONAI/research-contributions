@@ -485,4 +485,3 @@ class TrainerCheckpointingMixin:
         print(f"\n\n\n\t\t\t Epoch at saving: {self.epoch}\n\n\n")
 
         return fname
-

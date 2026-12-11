@@ -751,4 +751,3 @@ class Trainer(
             log_metrics({"misc/Model compiled": 1})
 
         self.model.train()
-

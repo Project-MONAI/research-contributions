@@ -1194,7 +1194,7 @@ def _build_artifact(
     removed_numeric_outliers = clipped_numeric_events = capped_numeric_events = 0
     maximum_year = 0
 
-    calendar_origin = datetime(  # noqa: DTZ001 - MEDS uses naive time
+    calendar_origin = datetime(  # - MEDS uses naive time
         calendar_year_origin, 1, 1
     )
     rows = _iter_event_rows(parquet, root, source_splits, selected_labels)

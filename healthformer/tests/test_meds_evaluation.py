@@ -24,7 +24,7 @@ from healthformer_meds.evaluation import (
     write_representations,
 )
 
-ORIGIN = dt.datetime(2000, 1, 1)  # noqa: DTZ001 - MEDS uses naive time
+ORIGIN = dt.datetime(2000, 1, 1)  # - MEDS uses naive time
 
 
 def artifact():
