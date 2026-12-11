@@ -23,6 +23,8 @@ class TrainerEvaluationMixin:
         logits_np: shape [num_samples, vocab_size]
         targets_np: shape [num_samples]
         """
+        # Rank NaN logits last; a descending argsort would otherwise put them first.
+        logits_np = np.where(np.isnan(logits_np), -np.inf, logits_np)
         # Sort descending along last axis
         sorted_indices = np.argsort(logits_np, axis=-1)[:, ::-1]  # [num_samples, vocab_size]
         topk = sorted_indices[:, :k]  # [num_samples, k]
