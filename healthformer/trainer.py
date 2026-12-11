@@ -601,6 +601,13 @@ class Trainer(
         log_metrics({"misc/training tokens": training_token_count})
 
         self.init_dataloaders()
+        if self._active_train_cursor().total_batches == 0:
+            raise ValueError(
+                f"The training loader has no full batches: "
+                f"{len(self.train_dataset_index)} train subjects with "
+                f"batch_per_gpu={self.config.batch_per_gpu} and drop_last=True. "
+                "Use a smaller batch_per_gpu or more train subjects."
+            )
 
         print(f"RAM usage after loader init: {psutil.virtual_memory().percent}")
 
