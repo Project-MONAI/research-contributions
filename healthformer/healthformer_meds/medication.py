@@ -11,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 ORDER_PREFIX = "MEDICATION_ORDER_V1:"
 ORDER_FIELDS = ("drug", "ndc", "dose", "dose_unit", "route", "frequency")
 MEDICATION_COLUMNS = ("route", "frequency", "dose_val_rx", "dose_unit_rx")
+_MAX_FIXED_DOSE_EXPONENT = 24
 
 
 def _text(value):
@@ -58,7 +59,11 @@ def medication_order(row: Mapping):
         else:
             if not numeric.is_finite():
                 raise ValueError("medication dose must be finite")
-            dose = format(_strip_trailing_zeros(numeric), "f")
+            canonical = _strip_trailing_zeros(numeric)
+            # Fixed notation for ordinary magnitudes; scientific notation keeps
+            # out-of-range exponents (e.g. 1e999999) from expanding into huge strings.
+            fixed = abs(canonical.adjusted()) <= _MAX_FIXED_DOSE_EXPONENT
+            dose = format(canonical, "f" if fixed else "E")
     return dict(zip(ORDER_FIELDS, (
         _text(parts[0]), _text(parts[1]), dose,
         _text(row.get("dose_unit_rx")), _text(row.get("route")),
