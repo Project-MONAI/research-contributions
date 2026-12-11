@@ -68,8 +68,15 @@ def _audit_modality(
     medians = midpoints.copy()
     empty_train_bins: list[int] = []
     bins: list[dict[str, Any]] = []
+    # Group train values by bin once. A stable sort keeps each bin's values in
+    # their original order, so per-bin statistics match a boolean-mask selection.
+    train_bin_ids = bin_ids[train]
+    order = np.argsort(train_bin_ids, kind="stable")
+    train_values_by_bin = values[train][order]
+    bin_starts = np.searchsorted(train_bin_ids[order], np.arange(bin_count + 1))
+    tuning_counts = np.bincount(bin_ids[tuning], minlength=bin_count)
     for bin_id in range(bin_count):
-        train_values = values[train & (bin_ids == bin_id)]
+        train_values = train_values_by_bin[bin_starts[bin_id] : bin_starts[bin_id + 1]]
         if len(train_values):
             means[bin_id] = float(np.mean(train_values, dtype=np.float64))
             medians[bin_id] = float(np.median(train_values))
@@ -88,7 +95,7 @@ def _audit_modality(
                 "train_mean": train_mean,
                 "train_median": train_median,
                 "train_events": len(train_values),
-                "tuning_events": int(np.count_nonzero(tuning & (bin_ids == bin_id))),
+                "tuning_events": int(tuning_counts[bin_id]),
             }
         )
 
