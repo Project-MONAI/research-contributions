@@ -378,7 +378,9 @@ class TrainerCheckpointingMixin:
         #     cleared_key = model_key.replace('._orig_mod', '')
         #     if cleared_key in model_params:
         #         model_params[model_key] = model_params.pop(cleared_key)
-        self.model.load_state_dict(model_params)
+        # save_model stores the uncompiled module's keys when compile is enabled.
+        target = self.uncompiled_model if self.config.compile else self.model
+        target.load_state_dict(model_params)
 
         self.it = checkpoint['it']
 
