@@ -284,7 +284,19 @@ def write_numeric_bin_audit(
             temporary.chmod(0o600)
             json.dump(report, handle, indent=2, sort_keys=True, allow_nan=False)
             handle.write("\n")
-        os.replace(temporary, output_path)
+        if overwrite:
+            os.replace(temporary, output_path)
+        else:
+            try:
+                # A hard link fails atomically if another audit published output first.
+                os.link(temporary, output_path)
+            except FileExistsError:
+                raise FileExistsError(f"output already exists: {output_path}") from None
+            except OSError:
+                # Filesystems without hard links keep the earlier check-then-replace.
+                if output_path.exists():
+                    raise FileExistsError(f"output already exists: {output_path}") from None
+                os.replace(temporary, output_path)
     finally:
         if temporary.exists():
             temporary.unlink()
