@@ -12,6 +12,7 @@ from runtime import log_metrics
 
 import inspect
 import math
+import warnings
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -206,9 +207,8 @@ class GPT(nn.Module):
     **Core Features:**
 
     1. **Weight-Sharing**:
-       - When `config.do_liors_matrix=True`, the input token embedding matrix is shared with
-         the final projection layer (`lm_head`). This often saves parameters and can improve
-         consistency in large language-modeling setups.
+       - Not supported: the input token embeddings and `lm_head` are separate modules, so
+         `config.do_liors_matrix=True` only emits a warning.
 
     2. **Modality and Time MLPs**:
        - If `config.complex_mod_time_emb=True`, the class defines separate MLPs to transform
@@ -249,8 +249,7 @@ class GPT(nn.Module):
       Dropout probability in embedding layers and residual connections.
 
     - **do_liors_matrix** (bool):
-      If `True`, share weights between the input embedding (`transformer.wte`) and
-      the output projection layer (`lm_head`).
+      Weight tying is not implemented; `True` emits a warning and has no effect.
 
     - **complex_mod_time_emb** (bool):
       If `True`, use separate MLPs (`mlp_for_mod_emb`, `mlp_for_time_emb`) to refine
@@ -346,9 +345,12 @@ class GPT(nn.Module):
         else:
             self.embed_skip_scale = None
 
-        # if config.do_liors_matrix:
-        #     # weight sharing scheme
-        #     self.transformer.wte.weight = self.lm_head.weight
+        if config.do_liors_matrix:
+            warnings.warn(
+                "do_liors_matrix=True has no effect: weight tying between the token "
+                "embeddings and lm_head is not implemented, so they are trained separately.",
+                stacklevel=2,
+            )
 
         if config.complex_mod_time_emb:
             n_embd_ = config.n_embd
@@ -730,12 +732,9 @@ class MultiModalTransformer(nn.Module):
        A smaller, customized GPT-like Transformer (`GPT`) with:
        - Multi-head causal self-attention
        - MLP feed-forward layers with configurable scaling
-       - Shared embedding weights between the input embedding and output projection
-         (`config.do_liors_matrix`).
 
     7. **Output Layer**:
-       A linear head mapping from hidden dimension to `vocab_size`. If `do_liors_matrix=True`,
-       the same matrix is used as the input embedding.
+       A linear head mapping from hidden dimension to `vocab_size`.
 
     ----------
     **Training & Loss**

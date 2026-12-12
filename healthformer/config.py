@@ -210,7 +210,7 @@ config = dict(
     # Number of steps for linear warmup of the learning rate.
 
     do_liors_matrix=False,
-    # Whether to tie the token embedding matrix and output layer weights (common in language models).
+    # Weight tying between token embeddings and the output layer is not implemented; True only warns.
 
     max_grad_norm=1,
     # Gradient clipping norm.
