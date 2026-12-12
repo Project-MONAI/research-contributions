@@ -275,10 +275,10 @@ def finish_eval(raw, specs, baseline_params, seconds, phase):
             "baseline_known_micro_top5": safe_ratio(
                 cat_sums["baseline_known_top5"], cat_known
             ),
-            "model_nontrivial_macro_top1": float(np.mean(nontrivial_model_top1)),
-            "model_nontrivial_macro_top5": float(np.mean(nontrivial_model_top5)),
-            "baseline_nontrivial_macro_top1": float(np.mean(nontrivial_baseline_top1)),
-            "baseline_nontrivial_macro_top5": float(np.mean(nontrivial_baseline_top5)),
+            "model_nontrivial_macro_top1": mean_or_none(nontrivial_model_top1),
+            "model_nontrivial_macro_top5": mean_or_none(nontrivial_model_top5),
+            "baseline_nontrivial_macro_top1": mean_or_none(nontrivial_baseline_top1),
+            "baseline_nontrivial_macro_top5": mean_or_none(nontrivial_baseline_top5),
             "tokenizer_unknown_rate": safe_ratio(cat_sums["unknown_count"], cat_count),
             "pilot_unseen_rate_known_targets": safe_ratio(
                 cat_sums["pilot_unseen_count"], cat_known
