@@ -23,12 +23,14 @@ class TrainerEvaluationMixin:
         logits_np: shape [num_samples, vocab_size]
         targets_np: shape [num_samples]
         """
+        # A NaN target logit is never a hit, even when ties among -inf would rank it in.
+        target_is_nan = np.isnan(logits_np[np.arange(len(targets_np)), targets_np])
         # Rank NaN logits last; a descending argsort would otherwise put them first.
         logits_np = np.where(np.isnan(logits_np), -np.inf, logits_np)
         # Sort descending along last axis
         sorted_indices = np.argsort(logits_np, axis=-1)[:, ::-1]  # [num_samples, vocab_size]
         topk = sorted_indices[:, :k]  # [num_samples, k]
-        in_topk = [(t in row) for (t, row) in zip(targets_np, topk)]
+        in_topk = [(t in row) and not nan for (t, row, nan) in zip(targets_np, topk, target_is_nan)]
         return np.count_nonzero(in_topk)
 
     def topk_counts_for_indices(self, logits_np, targets_np, indices, klist=(1, 5, 10)):
