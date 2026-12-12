@@ -75,7 +75,7 @@ one of the named MIMIC medication extensions.
 
 ## 3. Inspect, fit on train, then freeze
 
-Run from the repository root, using your own external MEDS path:
+Run from the `healthformer/` directory, using your own external MEDS path:
 
 ```bash
 python -m healthformer_meds inspect \

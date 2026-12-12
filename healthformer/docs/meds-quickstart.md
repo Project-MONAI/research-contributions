@@ -19,7 +19,8 @@ MIMIC-IV inputs; see [Full MIMIC-IV](#full-mimic-iv).
 
 ## 1. Install the environments
 
-Run commands from the repository root in Bash. Use Python 3.12 and
+Run commands in Bash from the `healthformer/` directory, which is this recipe's
+root inside research-contributions and becomes `HF_REPO` below. Use Python 3.12 and
 [uv](https://docs.astral.sh/uv/getting-started/installation/). For GPU training
 and representation export, use a CUDA-capable NVIDIA GPU with BF16 support and
 a compatible driver. MEDS preparation and logistic-probe fitting run on CPU.

@@ -200,7 +200,7 @@ require editing `config.py`.
 
 ### 6. Start training
 
-For an artifact prepared from MEDS, run from the repository root:
+For an artifact prepared from MEDS, run from the `healthformer/` directory:
 
 ```bash
 python train.py \
@@ -394,7 +394,7 @@ baseline artifacts and substantially more runtime.
 **`FileNotFoundError` for the training artifact or configured correlation mask**
 
 Check `data_path` and `correlation_mask_path`. Both paths are resolved from the
-working directory, so run the command from the repository root unless you use
+working directory, so run the command from the `healthformer/` directory unless you use
 absolute paths. Set `correlation_mask_path=null` when no compatible mask is
 available.
 

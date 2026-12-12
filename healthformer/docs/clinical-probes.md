@@ -18,8 +18,8 @@ locally from your own data; none are included in the source distribution.
 ## 1. Fetch the task definitions and install ACES
 
 Keep the converter environment, ACES environment, and HealthFormer training
-environment separate. From the repository root, with `HF_REPO` and `HF_DEMO`
-set as in the quick start:
+environment separate. From the `healthformer/` directory, with `HF_REPO` and
+`HF_DEMO` set as in the quick start:
 
 ```bash
 git clone https://github.com/Medical-Event-Data-Standard/MEDS-DEV.git \
