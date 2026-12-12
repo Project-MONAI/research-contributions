@@ -110,7 +110,12 @@ def audit(meds,adapter_path,tokenizer_path,counts_cache=None):
     adapter=Adapter.load(adapter_path)
     tokenizer=_load_tokenizer(tokenizer_path,adapter,adapter_path,'train')
     modality=next(m for m in tokenizer.modalities if m.name=='medication')
-    name_only=adapter.resolve('MEDICATION//START//').category_encoding=='medication_drug_name_v1'
+    rule=adapter.resolve('MEDICATION//START//')
+    encoding=rule.category_encoding if rule is not None else None
+    if encoding not in {'medication_order_v1','medication_drug_name_v1'}:
+        raise ValueError('Medication coverage audit requires the MEDICATION//START// rule to set '
+                         'category_encoding to medication_order_v1 or medication_drug_name_v1')
+    name_only=encoding=='medication_drug_name_v1'
     counts=collect_counts(meds,'drug_name' if name_only else 'order')
     if name_only:
         counts=project_order_counts_to_drug_names(counts)

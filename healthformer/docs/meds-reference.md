@@ -111,7 +111,9 @@ dataset-derived identity records. Keep them under the same access rules as the
 input data. Older version-2 training cursors cannot be resumed in this version;
 use the original runtime for those checkpoints.
 
-Medication coverage audits recompute counts from the current source data.
+Medication coverage audits recompute counts from the current source data. They
+require the `MEDICATION//START//` rule to set `category_encoding` to
+`medication_order_v1` or `medication_drug_name_v1`.
 Reusable count caches are unsupported; remove the `counts_cache` argument when
 calling `healthformer_meds.medication_coverage.audit`.
 
