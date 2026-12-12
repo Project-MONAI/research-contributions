@@ -1065,7 +1065,9 @@ class TrainerDataMixin:
         for i in range(len(new_padded_time_expanded_tensor)):
             len_of_sample = new_padded_time_expanded_tensor[i].shape[0]
             diff = max_length - len_of_sample
-            zeros = torch.zeros((diff, 4), dtype=torch.long)
+            zeros = new_padded_time_expanded_tensor[i].new_zeros(
+                (diff, *new_padded_time_expanded_tensor[i].shape[1:])
+            )
             new_padded_time_expanded_tensor[i] = torch.cat([new_padded_time_expanded_tensor[i], zeros], dim=0)
         padded_tokens_tensor = torch.stack(new_padded_tokens_tensor)
         padded_modality_indicators_tensor = torch.stack(new_padded_modality_indicators_tensor)
