@@ -437,7 +437,7 @@ not claim that every dependency is absent from the installed environment.
 | `dataset.py` | Tokenized dataset and augmentations. |
 | `samplers.py` | Distributed, evaluation, and resumable batch samplers. |
 | `healthformer_meds/` | Small adapter, preparation command, and clinical as-of boundary for standard MEDS data. |
-| `docs/meds.md` | MEDS mapping contract, preparation behavior, and limits. |
+| `docs/meds-reference.md` | MEDS mapping contract, preparation behavior, and limits. |
 | `temporal.py` | Calendar-feature encoding and decoding helpers. |
 | `runtime.py` | Rank-aware output and shared runtime helpers. |
 
