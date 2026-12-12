@@ -293,8 +293,11 @@ def write_numeric_bin_audit(
             except FileExistsError:
                 raise FileExistsError(f"output already exists: {output_path}") from None
             except OSError:
-                # Filesystems without hard links keep the earlier check-then-replace.
-                if output_path.exists():
+                # Without hard links, reserve the path with an exclusive create (atomic:
+                # it fails if the output already exists), then replace that placeholder.
+                try:
+                    os.close(os.open(output_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+                except FileExistsError:
                     raise FileExistsError(f"output already exists: {output_path}") from None
                 os.replace(temporary, output_path)
     finally:

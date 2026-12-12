@@ -626,8 +626,11 @@ def _publish(temporary: Path, output: Path, overwrite: bool) -> None:
     except FileExistsError:
         raise PreparationError(f"output already exists: {output}") from None
     except OSError:
-        # Filesystems without hard links keep the earlier check-then-replace.
-        if output.exists():
+        # Without hard links, reserve the path with an exclusive create (atomic: it
+        # fails if output already exists), then replace that placeholder.
+        try:
+            os.close(os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        except FileExistsError:
             raise PreparationError(f"output already exists: {output}") from None
         os.replace(temporary, output)
         return
