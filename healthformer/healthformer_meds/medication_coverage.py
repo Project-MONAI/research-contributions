@@ -79,7 +79,7 @@ def collect_counts(meds, representation="order"):
         for i,path in enumerate(sorted((meds/'data'/split).rglob('*.parquet'))):
             table=pq.read_table(path,columns=['subject_id',*columns])
             table=table.filter(pc.starts_with(table['code'],'MEDICATION//START//'))
-            if not pc.all(pc.is_in(table['subject_id'],value_set=split_subjects[split])).as_py():
+            if table.num_rows and not pc.all(pc.is_in(table['subject_id'],value_set=split_subjects[split])).as_py():
                 raise ValueError('Shard and authoritative subject split disagree')
             table=table.drop(['subject_id'])
             table=table.append_column('_count',pc.cast(pc.is_valid(table['code']),'int64'))
