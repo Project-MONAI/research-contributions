@@ -267,6 +267,13 @@ class Trainer(
         remove_mods_for_now = list(remove_mods_for_now)
         if self.is_ragged and remove_mods_for_now:
             raise ValueError("remove_mods_for_now is not supported for ragged MEDS artifacts.")
+        removal_substrings = [name for name in remove_mods_for_now if name != "diet_tokens"]
+        if "diet_tokens" in remove_mods_for_now:
+            removal_substrings += self.diet_modality_names
+        if remove_mods_for_now and all(
+                any(substr in mod_name for substr in removal_substrings)
+                for mod_name in self.modality_name_to_number):
+            raise ValueError("remove_mods_for_now would remove every modality in the artifact.")
 
         # remove the modalities in that list if oci
         if not self.is_ragged and not self.data_stats_only:
