@@ -921,20 +921,6 @@ class TrainerTrainingMixin:
                 enumerate(data_iter, start=train_cursor.next_batch_index)
         ):
 
-            # check if one of index is in self.train_dataloader_with_morethan1_visit indecies?
-            self._multi_visit_pid_set = set(self.indexes_with_more_than_1_visit)
-
-            # Check if ANY pid in the current batch exists in the multi-visit set
-            # 'index' is the tensor of PIDs from the dataloader
-            batch_pids_list = index.tolist()
-            batch_has_multivisit = any(pid in self._multi_visit_pid_set for pid in batch_pids_list)
-
-            # gather using or from all ranks
-            # ---------------- ADDED CODE START ----------------
-            is_multivisit_tensor = torch.tensor(1 if batch_has_multivisit else 0, device=self.device)
-            self.fabric.all_reduce(is_multivisit_tensor, reduce_op="max")
-            # ---------------- ADDED CODE END ------------------
-
             if self.training_step <= 10:
                 original_print(f"[rank {self.fabric.global_rank}] step {self.training_step}: Got data", flush=True)
 
