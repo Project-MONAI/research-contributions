@@ -554,10 +554,14 @@ class EliFriendlyDistributedSampler(DistributedSampler):
         g.manual_seed(self.seed + self.epoch)
 
         # --- 2. Shuffle indices within each group for the new epoch ---
-        multi_visit_shuffled = [self.multi_visit_indices[i] for i in
-                                torch.randperm(len(self.multi_visit_indices), generator=g)]
-        single_visit_shuffled = [self.single_visit_indices[i] for i in
-                                 torch.randperm(len(self.single_visit_indices), generator=g)]
+        if self.shuffle:
+            multi_visit_shuffled = [self.multi_visit_indices[i] for i in
+                                    torch.randperm(len(self.multi_visit_indices), generator=g)]
+            single_visit_shuffled = [self.single_visit_indices[i] for i in
+                                     torch.randperm(len(self.single_visit_indices), generator=g)]
+        else:
+            multi_visit_shuffled = list(self.multi_visit_indices)
+            single_visit_shuffled = list(self.single_visit_indices)
 
         # --- 3. Create a combined list of indices, prioritizing multi-visit batches ---
         global_batch_size = self.batch_size * self.num_replicas
@@ -572,7 +576,10 @@ class EliFriendlyDistributedSampler(DistributedSampler):
                                 num_full_multi_visit_batches * global_batch_size:] + single_visit_shuffled
 
         # Shuffle the combined remainder to mix them up
-        remaining_shuffled = [remaining_indices[i] for i in torch.randperm(len(remaining_indices), generator=g)]
+        if self.shuffle:
+            remaining_shuffled = [remaining_indices[i] for i in torch.randperm(len(remaining_indices), generator=g)]
+        else:
+            remaining_shuffled = remaining_indices
 
         epoch_indices.extend(remaining_shuffled)
 
