@@ -353,7 +353,9 @@ def finish_eval(raw, specs, baseline_params, seconds, phase):
             "known_target_orders": attrs["known_target_orders"],
             "whole_order_accuracy": safe_ratio(attrs["whole_order_correct"], attrs["targets"]),
             "whole_order_correct": attrs["whole_order_correct"],
-            "scope": "known train-vocabulary target orders; missing attributes unscored",
+            "scope": ("attributes: known train-vocabulary target orders, missing attributes "
+                      "unscored; whole_order_accuracy: all medication targets, "
+                      "out-of-vocabulary orders counted as misses"),
             "attributes": {name: {**attrs[name], "accuracy": safe_ratio(
                 attrs[name]["correct"], attrs[name]["count"])} for name in ORDER_FIELDS},
         }
