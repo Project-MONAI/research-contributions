@@ -348,6 +348,8 @@ class TrainerCheckpointingMixin:
             )
 
         checkpoint_epoch = int(checkpoint["epoch"])
+        if checkpoint_epoch < 0:
+            raise ValueError(f"Checkpoint epoch must be non-negative, got {checkpoint_epoch}.")
         int(checkpoint["it"])
         int(checkpoint.get("current_batch_index", 0))
         return self._validate_active_train_cursor_checkpoint_state(
