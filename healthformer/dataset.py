@@ -1068,7 +1068,9 @@ class CustomDataset(Dataset):
             tokens = self.tokens[start:stop]
             continuous_tokens = self.continuous_tokens[start:stop]
             modalities = self.modalities[start:stop]
-            time_expanded = self.time_expanded[start:stop]
+            # Ragged times stay memory-mapped; integral float or narrow-int slices
+            # become embedding indices here (a no-op for canonical int64 artifacts).
+            time_expanded = self.time_expanded[start:stop].long()
         else:
             tokens = self.tokens[idx]
             continuous_tokens = self.continuous_tokens[idx]
