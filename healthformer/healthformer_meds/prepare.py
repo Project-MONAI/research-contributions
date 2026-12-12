@@ -1339,7 +1339,9 @@ def _build_artifact(
             )
 
         start, expected_length = destination[subject_id]
-        if len(encoded) != expected_length:
+        if len(encoded) != expected_length or any(
+            event[3][4] > maximum_year for event in encoded
+        ):
             raise PreparationError("MEDS data changed while preparing the artifact")
         stop = start + expected_length
         tokens[start:stop] = torch.tensor(
