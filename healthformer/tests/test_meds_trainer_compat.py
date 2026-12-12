@@ -222,7 +222,7 @@ class TrainerCompatibilityTests(unittest.TestCase):
 
         outputs = dataset.random_modality_subset_and_pad(*inputs)
 
-        for observed, expected in zip(outputs, inputs):
+        for observed, expected in zip(outputs, inputs, strict=True):
             self.assertTrue(torch.equal(observed, expected))
 
     def test_model_supports_mimic_years_and_instance_loss_config(self):
