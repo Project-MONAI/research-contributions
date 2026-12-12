@@ -601,8 +601,10 @@ class Trainer(
                 self.sequence_lengths[self.train_dataset_index].sum().item()
             )
         else:
+            # The backing dense tensor also holds evaluation rows; count training rows only.
+            train_modalities = self.train_dataset.dataset.modalities[self.train_dataset.indices]
             training_token_count = int((
-                self.train_dataset.dataset.modalities != self.number_of_modalities
+                train_modalities != self.number_of_modalities
             ).sum().item())
         original_print(f"rank {self.fabric.global_rank}: Number of tokens we will train on: "
                        f"{training_token_count}")
