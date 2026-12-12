@@ -89,7 +89,9 @@ the encoding. `torch.load(..., mmap=True)` loads subject slices lazily; batches
 pad only to their longest sequence. Load only trusted artifacts/checkpoints.
 
 Calendar order is `[day_of_week, hour, minute, month, year, day_of_month, sleep]`.
-Encoded year zero defaults to 1880. MEDS has no universal asleep-at-event field,
+Encoded year zero defaults to 1880; timed events must not precede that year.
+For earlier data, pass `--calendar-year-origin` to `inspect` and `prepare`.
+MEDS has no universal asleep-at-event field,
 so sleep stays zero. Exact event times are signed microseconds from the origin;
 static events use `-1`. The trainer creates its sink token at runtime.
 Structural temporal vocabulary ranges may reflect all selected splits; these
