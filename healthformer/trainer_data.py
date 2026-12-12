@@ -804,15 +804,18 @@ class TrainerDataMixin:
                 8500, 9000, 9500, 10000, 10500, 11000, 12_000, 13_000, 14_000, 15_000, 16_000, 17_000, 18_000, 19_000,
                 20_000, 22_000, 25_000, 28_000, 30_000, 31_000, 32_000, 33_000]
         counts = [(num_values >= bins[i]) & (num_values < bins[i + 1]) for i in range(len(bins) - 1)]
+        # Overflow bucket so every row is counted and the scale is never zero.
+        counts.append(num_values >= bins[-1])
         percentages = [count.sum().item() * 100 / len(num_values) for count in counts]
         # Find maximum percentage for scaling
         max_percentage = max(percentages)
         scale = max_percentage / 100  # Scale to a maximum of 10 asterisks
         # Print ASCII art histogram
         print("Value distribution:")
-        for i in range(len(bins) - 1):
+        for i in range(len(counts)):
             num_asterisks = int(percentages[i] / scale)
-            print(f"{bins[i]}-{bins[i + 1]}: {'*' * num_asterisks} ({percentages[i]:.2f}%): {counts[i].sum().item()}")
+            label = f"{bins[i]}-{bins[i + 1]}" if i + 1 < len(bins) else f"{bins[i]}+"
+            print(f"{label}: {'*' * num_asterisks} ({percentages[i]:.2f}%): {counts[i].sum().item()}")
 
     def init_dataloaders(self):
         num_of_gpus = 1
