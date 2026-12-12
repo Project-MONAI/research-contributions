@@ -154,8 +154,7 @@ augmentation disabled and local metric logging enabled, then runs native tuning 
 It saves `config.json`, the actual `initial.pt`, final `weights.pt`, train-only
 statistics in `stats/`, and run metadata in `run.json`. These weight files
 are for local inference/probes; they are not optimizer/RNG/cursor checkpoints
-for exact training resume. Use the frozen reference driver for its resumable
-target-budget schedule.
+for exact training resume.
 
 Inspect finite losses and the per-modality evaluation output. This tiny run
 checks the data-to-model workflow; it neither reproduces paper scores nor
