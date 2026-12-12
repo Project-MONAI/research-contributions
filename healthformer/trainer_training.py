@@ -216,7 +216,7 @@ class TrainerTrainingMixin:
         k_agg = int(self.config.correlation_log_interval)
         if (self.it + 1) % k_agg == 0:
             for modality_name, (prediction_batches, target_batches) in metric_state.correlations.items():
-                if len(prediction_batches) < 2:
+                if not prediction_batches:
                     continue
                 predictions = torch.cat(prediction_batches).detach().cpu().float().numpy()
                 targets = torch.cat(target_batches).detach().cpu().float().numpy()
