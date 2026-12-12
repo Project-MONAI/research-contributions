@@ -705,18 +705,13 @@ class CustomDataset(Dataset):
         # Compute gap between adjacent groups:
         if groups_tensor.shape[0] > 1:
             gaps = groups_tensor[1:, 0] - groups_tensor[:-1, 1]
-            # Define a binary indicator: 1 when gap > 1 (i.e. not merge), 0 otherwise.
-            merge_break = (gaps > 1).int()
-            # Create group ids by cumulative sum.
-            group_ids = torch.cat([torch.tensor([0], device=groups_tensor.device), merge_break]).cumsum(dim=0)
-            # Now, for each unique group id, merge the groups.
-            merged_groups = []
-            for uid in torch.unique(group_ids):
-                indices = (group_ids == uid).nonzero(as_tuple=True)[0]
-                sub_groups = groups_tensor[indices]
-                merged_start = sub_groups[:, 0].min().item()
-                merged_end = sub_groups[:, 1].max().item()
-                merged_groups.append((merged_start, merged_end))
+            # A gap > 1 ends one merged group and starts the next. Groups are sorted
+            # and disjoint, so a merged group spans its first start to its last end.
+            merge_break = gaps > 1
+            keep = torch.tensor([True], device=groups_tensor.device)
+            merged_starts = groups_tensor[torch.cat([keep, merge_break]), 0]
+            merged_ends = groups_tensor[torch.cat([merge_break, keep]), 1]
+            merged_groups = list(zip(merged_starts.tolist(), merged_ends.tolist()))
         else:
             merged_groups = [tuple(groups_tensor[0].tolist())]
 
