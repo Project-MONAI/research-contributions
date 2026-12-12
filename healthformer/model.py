@@ -1427,6 +1427,10 @@ class MultiModalTransformer(nn.Module):
                 f"expected {expected_query_shape}."
             )
 
+        if mask is not None and mask.ndim == 3:
+            # Insert the head axis so a [B, T, T] mask broadcasts across heads.
+            mask = mask.unsqueeze(1)
+
         # print them
 
         # original_print(f"[rank {rank}] iteration {it} Forward pass with tokens shape: {tokens.shape} ")
