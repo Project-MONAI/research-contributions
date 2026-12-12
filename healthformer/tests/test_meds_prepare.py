@@ -263,7 +263,7 @@ class PrepareTests(unittest.TestCase):
             bins=artifact["bins"],
             temporal_positional_encodings=False,
         )
-        optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0)
         before = [parameter.detach().clone() for parameter in model.parameters()]
 
         targets = tokens[:, 1:].long().contiguous()
@@ -282,6 +282,10 @@ class PrepareTests(unittest.TestCase):
         )[0]
         self.assertTrue(torch.isfinite(loss))
         loss.backward()
+        gradients = [parameter.grad for parameter in model.parameters() if parameter.grad is not None]
+        self.assertTrue(gradients)
+        self.assertTrue(all(torch.isfinite(gradient).all() for gradient in gradients))
+        self.assertTrue(any(gradient.count_nonzero() > 0 for gradient in gradients))
         optimizer.step()
 
         self.assertTrue(
