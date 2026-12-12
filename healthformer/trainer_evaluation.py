@@ -57,9 +57,10 @@ class TrainerEvaluationMixin:
           - For categorical modalities (those not in self.bins): top-1, top-5, top-10 accuracy
           - For continuous modalities (i.e. in self.bins): real-valued MSE, MAE, and Pearson correlation
 
-        This version processes batches one at a time, accumulating sums and (for continuous modalities)
-        storing sufficient statistics for Pearson correlation, rather than
-        concatenating full tensors from all batches.
+        Batches are processed one at a time. Cross-entropy and top-k counts are kept as
+        running sums; for continuous modalities, each target's expected value and true
+        value are kept for the whole split and concatenated at the end to compute MSE,
+        MAE and Pearson correlation.
         """
 
         print("Starting evaluation..." * 5)
