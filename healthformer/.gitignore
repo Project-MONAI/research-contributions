@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+*.egg-info/
+.venv/
+/data/
+/wandb/
+/modality_stats/
+/min_max_stats/
