@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import pickle
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -160,7 +161,10 @@ def numeric_bin_audit(artifact_path: str | Path) -> dict[str, Any]:
     held-out split is never selected into an audit accumulator.
     """
     path = Path(artifact_path)
-    artifact = torch.load(path, weights_only=True, mmap=True)
+    try:
+        artifact = torch.load(path, weights_only=True, mmap=True)
+    except (RuntimeError, pickle.UnpicklingError) as error:
+        raise ValueError(f"cannot read numeric-bin artifact: {error}") from error
     if artifact.get("artifact_schema") != "healthformer_meds.ragged.v1":
         raise ValueError("numeric-bin audit requires a ragged MEDS artifact")
 
