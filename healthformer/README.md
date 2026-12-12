@@ -52,7 +52,8 @@ mixed modules, behavior changes, and limits on reproduction claims.
   precision.
 - Participant-level train/test splitting, data augmentation, evaluation, and
   longitudinal analyses from the original research pipeline.
-- Exact training-cursor and random-state capture in saved checkpoints.
+- Exact training-cursor capture in saved checkpoints. Random-number state is
+  saved from rank 0 only, so multi-GPU resumes are not bit-for-bit reproducible.
 
 This is a standalone PyTorch research recipe, prepared for contribution to
 MONAI's `research-contributions` repository. The MEDS interface is designed so
