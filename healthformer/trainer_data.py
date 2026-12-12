@@ -7,6 +7,7 @@ from runtime import log_metrics
 
 import os
 import random
+import uuid
 from collections import defaultdict
 from copy import deepcopy
 from functools import partial
@@ -32,6 +33,17 @@ from samplers import (
 seed = None
 
 RAGGED_ARTIFACT_SCHEMA = "healthformer_meds.ragged.v1"
+
+
+def _save_stats_cache(value, path):
+    """Publish a statistics cache only after it has been completely written."""
+    temporary = f"{path}.{uuid.uuid4().hex}.tmp"
+    try:
+        torch.save(value, temporary)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
 
 
 def _load_correlation_mask(path, mask_modality_value):
@@ -690,7 +702,7 @@ class TrainerDataMixin:
                 os.makedirs(os.path.dirname(full_path), exist_ok=True)
 
                 print(f"Saving min/max stats to: {full_path}")
-                torch.save(continuous_min_max_stats, full_path)
+                _save_stats_cache(continuous_min_max_stats, full_path)
             except Exception as e:
                 print(f"Warning: Could not save min/max stats to {full_path}. Error: {e}")
 
@@ -772,7 +784,7 @@ class TrainerDataMixin:
                 os.makedirs(os.path.dirname(full_path), exist_ok=True)
 
                 print(f"Saving modality stats to: {full_path}")
-                torch.save(mod2stats, full_path)
+                _save_stats_cache(mod2stats, full_path)
             except Exception as e:
                 print(f"Warning: Could not save modality stats to {full_path}. Error: {e}")
 
