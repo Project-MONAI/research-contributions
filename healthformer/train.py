@@ -42,8 +42,6 @@ from trainer import Trainer
 # Optional detailed distributed diagnostics.
 # os.environ['TORCH_DISTRIBUTED_DEBUG'] = "DETAIL"
 
-os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
-
 
 def new_numpy(self):
     return original_numpy(self.detach().cpu())
@@ -51,6 +49,8 @@ def new_numpy(self):
 
 original_numpy = torch.Tensor.numpy
 if __name__ == "__main__":
+    # Recipe default before any CUDA allocation; an operator-supplied value wins.
+    os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
     torch.Tensor.numpy = new_numpy
 
 
