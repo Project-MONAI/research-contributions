@@ -184,7 +184,8 @@ class Trainer(
         self.subject_splits = list(data['split']) if 'split' in data else None
         self.sequence_starts = data.get('sequence_starts')
         self.sequence_lengths = data.get('sequence_lengths')
-        if self.is_ragged:
+        # Statistics-only runs report stored lengths; training caps them to the model context.
+        if self.is_ragged and not self.data_stats_only:
             self.sequence_lengths = self.sequence_lengths.clamp(
                 max=int(self.config.max_seq_length)
             )
