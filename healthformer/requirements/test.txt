@@ -1,0 +1,3 @@
+# Direct dependencies for the included tests, plus the recipe runtime.
+-r ../requirements.txt
+pytest==9.1.1

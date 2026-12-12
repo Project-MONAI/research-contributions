@@ -1,0 +1,38 @@
+diff --git a/src/MIMIC_IV_MEDS/event_configs.yaml b/src/MIMIC_IV_MEDS/event_configs.yaml
+index 936df36..8303751 100644
+--- a/src/MIMIC_IV_MEDS/event_configs.yaml
++++ b/src/MIMIC_IV_MEDS/event_configs.yaml
+@@ -262,6 +262,13 @@ hosp/pharmacy:
+       # prescriptions' sentinel for "no NDC on this line" (every BASE diluent row carries
+       # it) and an unmatched join leaves it null -- both collapse to UNK.
+       ndc_clean: "'UNK' if ($ndc ?? '0') == '0' else $ndc"
++      # Apply a directional year-gap guard to parsed start/stop timestamps.
++      # Suppress starts exceeding the validation threshold; keep
++      # missing stops and every stop event unchanged.
++      start_datetime: coalesce($starttime::?"%Y-%m-%d %H:%M:%S", $starttime::?"%Y-%m-%d")
++      stop_datetime: coalesce($stoptime::?"%Y-%m-%d %H:%M:%S", $stoptime::?"%Y-%m-%d")
++      start_stop_year_gap: $start_datetime::year_of_date - coalesce($stop_datetime::year_of_date, $start_datetime::year_of_date)
++      valid_start_datetime: $start_datetime if $start_stop_year_gap <= 200
+     join:
+       hosp/prescriptions:
+         left_on: [pharmacy_id, drug_type]
+@@ -269,9 +276,7 @@ hosp/pharmacy:
+         cols: [ndc]
+   medication_start:
+     code: f"MEDICATION//START//{$medication ?? 'UNK'}//{$ndc_clean}"
+-    # Raw pharmacy times mix datetime and date-only formats; parse leniently with
+-    # each format and take the first success (dftly >= 0.1.3; mmcdermott/dftly#46).
+-    time: coalesce($starttime::?"%Y-%m-%d %H:%M:%S", $starttime::?"%Y-%m-%d")
++    time: $valid_start_datetime
+     route: $route
+     frequency: $frequency
+     doses_per_24_hrs: $doses_per_24_hrs
+@@ -299,7 +304,7 @@ hosp/pharmacy:
+         parent_codes: 'f"NDC/{$ndc}" if ($ndc ?? "0") != "0"'
+   medication_stop:
+     code: f"MEDICATION//STOP//{$medication ?? 'UNK'}//{$ndc_clean}"
+-    time: coalesce($stoptime::?"%Y-%m-%d %H:%M:%S", $stoptime::?"%Y-%m-%d")
++    time: $stop_datetime
+     poe_id: $poe_id
+     _metadata:
+       # The NDC is emitted as the parent verbatim. MIMIC ships no RxNorm identifier, and
