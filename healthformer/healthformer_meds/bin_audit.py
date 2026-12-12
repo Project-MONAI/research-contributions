@@ -296,10 +296,24 @@ def write_numeric_bin_audit(
                 # Without hard links, reserve the path with an exclusive create (atomic:
                 # it fails if the output already exists), then replace that placeholder.
                 try:
-                    os.close(os.open(output_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+                    descriptor = os.open(
+                        output_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                    )
                 except FileExistsError:
                     raise FileExistsError(f"output already exists: {output_path}") from None
-                os.replace(temporary, output_path)
+                reservation = os.fstat(descriptor)
+                os.close(descriptor)
+                try:
+                    os.replace(temporary, output_path)
+                except BaseException:
+                    # Remove our empty placeholder (only if it is still ours) so a
+                    # retry is not refused as an existing output.
+                    try:
+                        if os.path.samestat(os.stat(output_path), reservation):
+                            os.unlink(output_path)
+                    except OSError:
+                        pass
+                    raise
     finally:
         if temporary.exists():
             temporary.unlink()

@@ -629,10 +629,22 @@ def _publish(temporary: Path, output: Path, overwrite: bool) -> None:
         # Without hard links, reserve the path with an exclusive create (atomic: it
         # fails if output already exists), then replace that placeholder.
         try:
-            os.close(os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+            descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         except FileExistsError:
             raise PreparationError(f"output already exists: {output}") from None
-        os.replace(temporary, output)
+        reservation = os.fstat(descriptor)
+        os.close(descriptor)
+        try:
+            os.replace(temporary, output)
+        except BaseException:
+            # Remove our empty placeholder (only if it is still ours) so a retry
+            # is not refused as an existing output.
+            try:
+                if os.path.samestat(os.stat(output), reservation):
+                    os.unlink(output)
+            except OSError:
+                pass
+            raise
         return
     temporary.unlink()
 
