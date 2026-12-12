@@ -269,8 +269,8 @@ class TrainerLongitudinalMixin:
                 S_new_conts_sample_parts.append(prompter_cont_val.unsqueeze(0).clone().detach())
                 S_new_mods_sample_parts.append(prompter_mod_val.unsqueeze(0).clone().detach())
                 S_new_time_sample_parts.append(prompter_time_val.unsqueeze(0).clone().detach())
-                current_len_S_new = sum(p.shape[0] for p in S_new_tokens_sample_parts)
-                target_indices_in_S_new_input_sample.append(current_len_S_new - 1)
+                # V1 plus one future event and one prompter per completed step.
+                target_indices_in_S_new_input_sample.append(V1_tokens.shape[0] + 2 * i_f + 1)
 
         final_S_new_tokens_s = torch.cat(S_new_tokens_sample_parts).to(device)
         final_S_new_conts_s = torch.cat(S_new_conts_sample_parts).to(device)
