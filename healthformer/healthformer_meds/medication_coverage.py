@@ -77,7 +77,11 @@ def collect_counts(meds, representation="order"):
     split_subjects={split:pa.array([sid for sid,label in zip(assignments['subject_id'],assignments['split'],strict=True) if label==split],type=pa.int64()) for split in counts}
     for split in counts:
         for i,path in enumerate(sorted((meds/'data'/split).rglob('*.parquet'))):
-            table=pq.read_table(path,columns=['subject_id',*columns])
+            # Like preparation, read the medication columns a shard has and treat absent ones as missing.
+            names=set(pq.read_schema(path).names)
+            table=pq.read_table(path,columns=['subject_id',*[c for c in columns if c in names]])
+            for column in columns:
+                if column not in names:table=table.append_column(column,pa.nulls(table.num_rows,pa.string()))
             table=table.filter(pc.starts_with(table['code'],'MEDICATION//START//'))
             if table.num_rows and not pc.all(pc.is_in(table['subject_id'],value_set=split_subjects[split])).as_py():
                 raise ValueError('Shard and authoritative subject split disagree')
