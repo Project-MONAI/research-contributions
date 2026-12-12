@@ -56,9 +56,19 @@ def log_metrics(values):
     if not is_rank_zero() or _metrics_path is None:
         return
     record = {'time': time.time(), 'metrics': _json_value(values)}
-    line = json.dumps(record, allow_nan=False) + '\n'
-    with _metrics_path.open('a', encoding='utf-8') as stream:
-        stream.write(line)
+    data = memoryview((json.dumps(record, allow_nan=False) + '\n').encode('utf-8'))
+    # Unbuffered, so a failed write can be cut back to the last complete record.
+    with _metrics_path.open('ab', buffering=0) as stream:
+        start = stream.tell()
+        try:
+            while data:
+                data = data[stream.write(data):]
+        except OSError:
+            try:
+                stream.truncate(start)
+            except OSError:
+                pass
+            raise
 
 
 print = print_rank_zero
